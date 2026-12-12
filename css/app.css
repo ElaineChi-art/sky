@@ -32,7 +32,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .ro-main { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
 .ro-main .dot { margin: 0 8px; color: var(--tx3); }
 .ro-sub { font-size: 14px; color: var(--tx2); margin-top: 3px; }
-.ro-aim { pointer-events: auto; cursor: pointer; font-size: 15px; color: var(--acc); font-weight: 700; margin-top: 4px; min-height: 20px; }
+.ro-aim { pointer-events: auto; cursor: pointer; font-size: 15px; color: var(--acc); font-weight: 700; margin-top: 4px; }
+.ro-aim:empty { display: none; }
 .sky-ctrl { position: absolute; right: 12px; bottom: 86px; display: flex; flex-direction: column; gap: 10px; z-index: 5; }
 .fab { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(12,16,32,.78); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .fab svg { width: 22px; height: 22px; }
@@ -40,7 +41,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .sensor-btn { position: absolute; left: 12px; right: 72px; bottom: 16px; min-height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #ffd678, #ffb35c); color: #1d1404; font-size: 16px; font-weight: 800; z-index: 5; box-shadow: 0 6px 24px rgba(255,190,90,.25); }
 .sensor-btn svg { width: 22px; height: 22px; }
 .sensor-btn.on { background: rgba(12,16,32,.82); color: var(--tx); border: 1px solid var(--line); box-shadow: none; font-weight: 700; font-size: 15px; }
-.hint { position: absolute; left: 12px; right: 12px; bottom: 80px; text-align: center; font-size: 13px; color: var(--tx2); text-shadow: 0 1px 4px #000; pointer-events: none; z-index: 4; }
+.hint { position: absolute; left: 16px; right: 16px; top: calc(var(--sat) + 176px); text-align: center; font-size: 14px; line-height: 1.5; color: var(--tx); pointer-events: none; z-index: 4; background: rgba(5,8,18,.55); border-radius: 12px; padding: 8px 12px; }
+.hint:empty, .guide:not(.hidden) ~ .hint { display: none; }
 .guide { position: absolute; left: 12px; right: 12px; top: calc(var(--sat) + 148px); display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 10px 12px 10px 16px; background: rgba(40,30,8,.85); border: 1px solid rgba(255,214,120,.4); border-radius: 14px; z-index: 6; font-size: 15px; font-weight: 700; color: var(--acc); }
 .guide button { padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.1); color: var(--tx); font-size: 14px; min-height: 40px; }
 
