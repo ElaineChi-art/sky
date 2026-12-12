@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#05070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="星空羅盤">
+<meta name="description" content="拿起手機對準天空，馬上知道那是什麼星、什麼星座、什麼行星；今晚看得到什麼、國際太空站何時飛過、今天衛星拍到的地球與太陽。">
+<title>星空羅盤</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 星空 ============ -->
+  <section id="v-sky" class="view active" aria-label="星空">
+    <video id="cam" playsinline muted autoplay></video>
+    <canvas id="sky"></canvas>
+    <div class="sky-top">
+      <button class="pill" id="locPill" aria-label="切換地點"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="locName">定位中…</span></button>
+      <button class="pill" id="timePill" aria-label="調整時間"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="timeText">現在</span></button>
+    </div>
+    <div class="readout" id="readout">
+      <div class="ro-main"><span id="roDir">—</span><span class="dot">·</span><span id="roAlt">—</span></div>
+      <div class="ro-sub" id="roSub"></div>
+      <div class="ro-aim" id="roAim"></div>
+    </div>
+    <div class="guide hidden" id="guide"><span id="guideText"></span><button id="guideClose" aria-label="停止尋找">結束</button></div>
+    <div class="sky-ctrl">
+      <button class="fab" id="btnLayers" aria-label="顯示設定"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+      <button class="fab" id="btnCam" aria-label="相機畫面"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button class="fab" id="btnFind" aria-label="找星星"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+    </div>
+    <button class="sensor-btn" id="btnSensor"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg><span id="sensorText">對準天空：啟用方向感應</span></button>
+    <div class="hint" id="skyHint"></div>
+  </section>
+
+  <!-- ============ 今晚 ============ -->
+  <section id="v-tonight" class="view scroll" aria-label="今晚有什麼">
+    <div class="ptr" aria-hidden="true"><div class="ptr-spin"></div><span>放開即可更新</span></div>
+    <header class="page-h"><h1>今晚有什麼</h1><p id="tnWhere">—</p></header>
+    <div id="tnBody"><div class="card skeleton">計算中…</div></div>
+  </section>
+
+  <!-- ============ 地點 ============ -->
+  <section id="v-place" class="view" aria-label="任意地點">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="q" type="search" placeholder="搜尋地點，例如：合歡山、墾丁、東京" enterkeyhint="search" autocomplete="off">
+      <button id="qGo">搜尋</button>
+    </div>
+    <div id="results" class="results hidden"></div>
+    <div id="map"></div>
+    <div class="place-card" id="placeCard">
+      <div class="pc-name" id="pcName">在地圖上點一下，或搜尋地點</div>
+      <div class="pc-sub" id="pcSub"></div>
+      <div class="pc-btns">
+        <button class="btn primary" id="pcSky" disabled>看這裡的天空</button>
+        <button class="btn" id="pcTonight" disabled>這裡今晚有什麼</button>
+      </div>
+      <div class="pc-row"><button class="chip" id="pcMe">回到我的位置</button><div id="recent" class="recent"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 影像 ============ -->
+  <section id="v-img" class="view scroll" aria-label="今天拍到的畫面">
+    <div class="ptr" aria-hidden="true"><div class="ptr-spin"></div><span>放開即可更新</span></div>
+    <header class="page-h"><h1>今天拍到的畫面</h1><p>每張都標明來源與拍攝時間；抓不到就會直接說抓不到。</p></header>
+    <div id="imgBody"></div>
+  </section>
+
+  <!-- 底部分頁 -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-v="v-sky"><svg viewBox="0 0 24 24"><path d="m12 2 2.4 6.6L21 9l-5.2 4.4L17.6 21 12 17.3 6.4 21l1.8-7.6L3 9l6.6-.4z"/></svg><span>星空</span></button>
+    <button class="tab" data-v="v-tonight"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><span>今晚</span></button>
+    <button class="tab" data-v="v-place"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span>地點</span></button>
+    <button class="tab" data-v="v-img"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg><span>影像</span></button>
+  </nav>
+
+  <!-- 資訊卡 -->
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-grip"></div>
+    <button class="sheet-x" id="sheetX" aria-label="關閉">✕</button>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<script src="lib/astronomy.browser.min.js"></script>
+<script src="lib/satellite.min.js"></script>
+<script src="lib/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

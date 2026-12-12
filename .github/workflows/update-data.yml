@@ -1,0 +1,32 @@
+name: 星空羅盤雲端資料更新
+
+on:
+  schedule:
+    - cron: "10 */6 * * *"   # 每 6 小時（UTC 00:10 / 06:10 / 12:10 / 18:10）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 抓取衛星軌道、NASA 影像清單、APOD
+        run: python tools/update_data.py
+      - name: 提交更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/tle.json data/space.json
+          git diff --staged --quiet || git commit -m "雲端資料自動更新"
+          git push
