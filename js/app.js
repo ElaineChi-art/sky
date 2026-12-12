@@ -591,7 +591,7 @@ function setupGibs() {
   const url = `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${gibsState.layer}/default/${date}/${tms}/{z}/{y}/{x}.${meta.ext || (gibsState.layer.includes('DayNight') ? 'png' : 'jpg')}`;
   if (!gibsMap) {
     gibsMap = L.map('gibsMap', { zoomControl: false, attributionControl: false, maxZoom: maxZ + 2 }).setView([app.loc.lat, app.loc.lon], Math.min(6, maxZ));
-    L.circleMarker([app.loc.lat, app.loc.lon], { radius: 9, color: '#ff3b5c', weight: 3, fillOpacity: 0 }).addTo(gibsMap);
+    L.marker([app.loc.lat, app.loc.lon], { icon: L.divIcon({ className: 'loc-pin', html: '<span></span>', iconSize: [34, 34], iconAnchor: [17, 17] }), interactive: false, keyboard: false }).addTo(gibsMap);
   }
   if (gibsLayer) gibsMap.removeLayer(gibsLayer);
   let ok = 0, bad = 0, empty = 0;
